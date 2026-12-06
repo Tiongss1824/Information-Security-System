@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Public Certificate Authenticity Verification</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Enter a Certificate ID to verify its cryptographic HMAC-SHA256 signature.</p>
+                <form method="POST" action="{{ url_for('verify') }}">
+                    <div class="input-group mb-3">
+                        <input type="text" name="cert_code" class="form-control" placeholder="e.g. CERT-2026-A1B2C3" required>
+                        <button class="btn btn-primary" type="submit">Verify</button>
+                    </div>
+                </form>
+
+                {% if result == "VALID" %}
+                    <div class="alert alert-success mt-3">
+                        <h5 class="alert-heading">✅ VALID CERTIFICATE</h5>
+                        <hr>
+                        <p class="mb-1"><strong>Certificate ID:</strong> {{ cert.cert_code }}</p>
+                        <p class="mb-1"><strong>Student Name:</strong> {{ cert.student_name }} ({{ cert.student_id }})</p>
+                        <p class="mb-1"><strong>Event / Award:</strong> {{ cert.event_name }}</p>
+                        <p class="mb-1"><strong>Issue Date:</strong> {{ cert.issue_date }}</p>
+                        <p class="mb-0 small text-muted"><strong>HMAC-SHA256 Fingerprint:</strong> <code>{{ cert.signature_hmac }}</code></p>
+                    </div>
+                {% elif result == "TAMPERED" %}
+                    <div class="alert alert-danger mt-3">
+                        <h5 class="alert-heading">🚨 SECURITY ALERT: DATA TAMPERING DETECTED</h5>
+                        <p class="mb-0">The record in the database does not match its original cryptographic signature. This certificate cannot be trusted.</p>
+                    </div>
+                {% elif result == "REVOKED" %}
+                    <div class="alert alert-warning mt-3">
+                        <h5 class="alert-heading">⚠️ CERTIFICATE REVOKED</h5>
+                        <p class="mb-0">Certificate <strong>{{ cert.cert_code }}</strong> was officially revoked by the issuing organizer.</p>
+                    </div>
+                {% elif result == "NOT_FOUND" %}
+                    <div class="alert alert-secondary mt-3">
+                        <strong>❌ Not Found:</strong> No certificate exists with that ID.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

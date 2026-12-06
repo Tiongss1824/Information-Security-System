@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Issue New Certificate</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('organizer_dashboard') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" name="student_id" class="form-control" placeholder="e.g. B230001C" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Student Full Name</label>
+                        <input type="text" name="student_name" class="form-control" placeholder="e.g. Tan Wei Ming" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Event / Achievement</label>
+                        <input type="text" name="event_name" class="form-control" placeholder="e.g. CyberSec Hackathon 2026" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Generate & Sign</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Issued Certificates</h5>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cert ID</th>
+                            <th>Student</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in certs %}
+                        <tr>
+                            <td><code>{{ c.cert_code }}</code></td>
+                            <td>{{ c.student_name }}<br><small class="text-muted">{{ c.student_id }}</small></td>
+                            <td>{{ c.event_name }}</td>
+                            <td>
+                                {% if c.status == 'VALID' %}
+                                    <span class="badge bg-success">VALID</span>
+                                {% else %}
+                                    <span class="badge bg-danger">REVOKED</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if c.status == 'VALID' %}
+                                <form method="POST" action="{{ url_for('revoke_cert', cert_code=c.cert_code) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Revoke</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">No certificates issued yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">Security Audit Trail (Latest 20 Events)</h5>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><small>{{ log.timestamp }}</small></td>
+                    <td><code>{{ log.actor }}</code></td>
+                    <td><span class="badge bg-info text-dark">{{ log.action }}</span></td>
+                    <td>{{ log.details }}</td>
+                    <td><small>{{ log.ip_address }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

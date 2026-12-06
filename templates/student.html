@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">My Digital Certificates ({{ session.get('username') }})</h5>
+    </div>
+    <div class="card-body">
+        {% if certs %}
+            <div class="row">
+                {% for c in certs %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-primary h-100">
+                        <div class="card-body">
+                            <span class="badge bg-{{ 'success' if c.status == 'VALID' else 'danger' }} float-end">{{ c.status }}</span>
+                            <h5 class="card-title">{{ c.event_name }}</h5>
+                            <p class="card-text mb-1"><strong>Issued To:</strong> {{ c.student_name }}</p>
+                            <p class="card-text mb-1"><strong>Certificate ID:</strong> <code>{{ c.cert_code }}</code></p>
+                            <p class="card-text mb-2"><strong>Date:</strong> {{ c.issue_date }}</p>
+                            <p class="small text-muted text-truncate mb-0"><strong>Signature:</strong> {{ c.signature_hmac }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No certificates have been issued to your Student ID yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
